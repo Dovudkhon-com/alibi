@@ -8,3 +8,5 @@ export type SillyData = {
   twists: string[];
   byCategory: Record<CategoryId, { subjects: string[]; actions: string[] }>;
 };
+
+export type Excuse = { text: string; mode: Mode; category: CategoryId };

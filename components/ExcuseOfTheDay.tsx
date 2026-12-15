@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
-import { getExcuseOfTheDay } from "../lib/daily";
-import type { Mode } from "../types";
+import { getDailyEntry } from "../lib/daily";
+import type { Excuse, Mode } from "../types";
+import FavoriteButton from "./FavoriteButton";
 import CopyButton from "./CopyButton";
 import { Sun } from "./Illustrations";
 
-export default function ExcuseOfTheDay({ mode }: { mode: Mode }) {
+type Props = {
+  mode: Mode;
+  isFavorite: (text: string) => boolean;
+  onToggle: (item: Excuse) => void;
+};
+
+export default function ExcuseOfTheDay({ mode, isFavorite, onToggle }: Props) {
   const [date, setDate] = useState<Date | null>(null);
   useEffect(() => {
     let timer: number;
@@ -24,15 +31,22 @@ export default function ExcuseOfTheDay({ mode }: { mode: Mode }) {
     };
   }, []);
 
-  const daily = date && getExcuseOfTheDay(mode, date);
+  const daily = date && getDailyEntry(mode, date);
   return (
     <aside className="daily flex items-center text-left" aria-labelledby="daily-heading">
       <Sun />
       <div className="flex-1">
         <h2 id="daily-heading">Excuse of the day</h2>
-        <p>{daily}</p>
+        <p>{daily?.text}</p>
       </div>
-      <CopyButton key={daily} text={daily} daily />
+      <div className="flex gap-2">
+        <FavoriteButton
+          disabled={!daily}
+          saved={!!daily && isFavorite(daily.text)}
+          onToggle={() => daily && onToggle(daily)}
+        />
+        <CopyButton key={daily?.text} text={daily?.text ?? null} iconLabel="Copy excuse of the day" />
+      </div>
     </aside>
   );
 }
