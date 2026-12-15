@@ -1,7 +1,9 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function CopyButton({ text, iconLabel }: { text: string | null; iconLabel?: string }) {
+type Props = { text: string | null; iconLabel?: string; label?: string };
+
+export default function CopyButton({ text, iconLabel, label = "Copy" }: Props) {
   const [feedback, setFeedback] = useState<{ copied: boolean } | null>(null);
   useEffect(() => {
     if (!feedback) return;
@@ -31,7 +33,7 @@ export default function CopyButton({ text, iconLabel }: { text: string | null; i
         onClick={copy}
       >
         {copied ? <Check size={19} /> : <Copy size={18} />}
-        {!iconLabel && <span>{copied ? "Copied!" : "Copy"}</span>}
+        {!iconLabel && <span>{copied ? "Copied!" : label}</span>}
       </button>
       <span role="status" className={message && (iconLabel || !copied) ? "notice" : "sr-only"}>
         {message}

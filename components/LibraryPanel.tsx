@@ -3,16 +3,18 @@ import { useRef, useState } from "react";
 import { categories } from "../data/categories";
 import { historyLimit, type Library } from "../lib/library";
 import type { Excuse } from "../types";
+import ShareButton from "./ShareButton";
 import CopyButton from "./CopyButton";
 import FavoriteButton from "./FavoriteButton";
 import type { useLibrary } from "./useLibrary";
 
 type Props = {
+  onShare: (item: Excuse) => void;
   library: ReturnType<typeof useLibrary>;
   onSelect: (item: Excuse) => void;
 };
 
-export default function LibraryPanel({ library, onSelect }: Props) {
+export default function LibraryPanel({ library, onSelect, onShare }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<keyof Library>("favorites");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -69,6 +71,7 @@ export default function LibraryPanel({ library, onSelect }: Props) {
                   </button>
                   <FavoriteButton saved={library.isFavorite(item.text)} onToggle={() => library.toggle(item)} />
                   <CopyButton key={item.text} text={item.text} iconLabel="Copy excuse" />
+                  <ShareButton item={item} onShare={onShare} />
                 </div>
               </li>
             ))}

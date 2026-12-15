@@ -1,8 +1,11 @@
 "use client";
 
-import { CircleHelp, Glasses, Laugh, Shuffle, WandSparkles, X } from "lucide-react";
-import { useRef, useState } from "react";
-import { generateExcuse } from "../lib/generate";
+import { CircleHelp, Dices, Glasses, Laugh, Shuffle, WandSparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { readShareHash } from "../lib/share";
+import ShareButton from "./ShareButton";
+import ShareDialog from "./ShareDialog";
+import { generateExcuse, surpriseMe } from "../lib/generate";
 import type { CategoryId, Excuse, Mode } from "../types";
 import { Brand, Doodles, Spy } from "./Illustrations";
 import FavoriteButton from "./FavoriteButton";
@@ -16,18 +19,42 @@ export default function ExcuseApp() {
   const [mode, setMode] = useState<Mode>("realistic");
   const [category, setCategory] = useState<CategoryId>("work");
   const [current, setCurrent] = useState<Excuse | null>(null);
+  const [sharing, setSharing] = useState<Excuse | null>(null);
   const excuse = current?.text ?? null;
   const library = useLibrary();
   const help = useRef<HTMLDialogElement>(null);
   const silly = mode === "silly";
 
-  function generate() {
-    const item = { mode, category, text: generateExcuse(mode, category, excuse) };
-    setCurrent(item);
+  useEffect(() => {
+    function openLink() {
+      const item = readShareHash(location.hash);
+      if (item) {
+        setMode(item.mode);
+        setCategory(item.category);
+        setCurrent(item);
+      }
+    }
+    openLink();
+    window.addEventListener("hashchange", openLink);
+    return () => window.removeEventListener("hashchange", openLink);
+  }, []);
+
+  function clearLink() {
+    if (location.hash.startsWith("#v1/")) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  }
+
+  function generate(surprise = false) {
+    const item = surprise
+      ? surpriseMe(excuse)
+      : { mode, category, text: generateExcuse(mode, category, excuse) };
+    restore(item);
     library.record(item);
   }
 
   function restore(item: Excuse) {
+    clearLink();
     setMode(item.mode);
     setCategory(item.category);
     setCurrent(item);
@@ -35,6 +62,7 @@ export default function ExcuseApp() {
 
   function switchMode(next: Mode) {
     if (next === mode) return;
+    clearLink();
     setMode(next);
     setCurrent(null);
   }
@@ -47,7 +75,7 @@ export default function ExcuseApp() {
           Alibi<span>.</span>
         </div>
         <div className="tools flex items-center">
-          <LibraryPanel library={library} onSelect={restore} />
+          <LibraryPanel onShare={setSharing} library={library} onSelect={restore} />
           <button className="help" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>
             <CircleHelp size={19} /> <span>How it works</span>
           </button>
@@ -59,8 +87,8 @@ export default function ExcuseApp() {
           </div>
           <ol className="my-5 list-decimal space-y-2 pl-5">
             <li>Choose Realistic for a believable excuse or Silly for something absurd.</li>
-            <li>Pick a category and generate an excuse. Try again for a different one.</li>
-            <li>Copy the text or tap the heart to save it to Favorites.</li>
+            <li>Pick a category and generate an excuse. Or let Surprise me pick both for you.</li>
+            <li>Copy the text, save it with the heart, or share a link to the exact excuse.</li>
             <li>History keeps your last 20 results in this browser. Clearing it keeps your favorites.</li>
           </ol>
           <p>Each mode also has a daily pick, shared worldwide and refreshed at midnight UTC.</p>
@@ -86,6 +114,7 @@ export default function ExcuseApp() {
         <section className="generator" aria-label="Excuse generator">
           <CategoryPicker value={category} onChange={(next) => {
             if (category === next) return;
+            clearLink();
             setCategory(next);
             setCurrent(null);
           }} />
@@ -104,10 +133,13 @@ export default function ExcuseApp() {
           <div className="actions flex">
             <button
               className="generate flex flex-1 items-center justify-center gap-2.5"
-              onClick={generate}
+              onClick={() => generate()}
             >
               {excuse ? <Shuffle size={21} /> : <WandSparkles size={21} />}
               {excuse ? "Generate again" : silly ? "Generate chaos" : "Generate excuse"}
+            </button>
+            <button className="surprise flex items-center justify-center gap-2" onClick={() => generate(true)}>
+              <Dices size={21} /> Surprise me
             </button>
             <FavoriteButton
               disabled={!current}
@@ -115,15 +147,17 @@ export default function ExcuseApp() {
               onToggle={() => current && library.toggle(current)}
             />
             <CopyButton key={excuse} text={excuse} />
+            <ShareButton item={current} onShare={setSharing} />
           </div>
         </section>
-        <ExcuseOfTheDay mode={mode} isFavorite={library.isFavorite} onToggle={library.toggle} />
+        <ExcuseOfTheDay onShare={setSharing} mode={mode} isFavorite={library.isFavorite} onToggle={library.toggle} />
         {library.temporary && (
           <p role="status" className="mt-4 text-sm">
             Browser storage is unavailable. Changes will only last until you reload.
           </p>
         )}
       </main>
+      {sharing && <ShareDialog item={sharing} onClose={() => setSharing(null)} />}
     </div>
   );
 }

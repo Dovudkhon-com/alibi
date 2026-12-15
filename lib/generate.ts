@@ -1,6 +1,7 @@
+import { categories } from "../data/categories";
 import { realistic } from "../data/realistic";
 import { silly } from "../data/silly";
-import type { CategoryId, Mode } from "../types";
+import type { CategoryId, Excuse, Mode } from "../types";
 import { pick } from "./rng";
 
 export function generateExcuse(
@@ -25,4 +26,10 @@ export function generateExcuse(
   // Exclude the one ending that could repeat the previous sentence.
   const endings = silly.twists.filter((twist) => `${start} ${twist}` !== last);
   return `${start} ${pick(endings, random)}`;
+}
+
+export function surpriseMe(last: string | null, random = Math.random): Excuse {
+  const mode = pick(["realistic", "silly"] as const, random);
+  const category = pick(categories, random).id;
+  return { mode, category, text: generateExcuse(mode, category, last, random) };
 }
