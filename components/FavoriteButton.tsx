@@ -19,6 +19,7 @@ export default function FavoriteButton({ saved, onToggle, disabled }: Props) {
       onClick={onToggle}
     >
       <Heart size={20} fill={saved ? "currentColor" : "none"} />
+      <span>{saved ? "Saved" : "Save"}</span>
     </button>
   );
 }

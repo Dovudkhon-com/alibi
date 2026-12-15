@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { getDailyEntry } from "../lib/daily";
 import type { Excuse, Mode } from "../types";
 import FavoriteButton from "./FavoriteButton";
+import ShareButton from "./ShareButton";
 import CopyButton from "./CopyButton";
 import { Sun } from "./Illustrations";
 
 type Props = {
+  onShare: (item: Excuse) => void;
   mode: Mode;
   isFavorite: (text: string) => boolean;
   onToggle: (item: Excuse) => void;
 };
 
-export default function ExcuseOfTheDay({ mode, isFavorite, onToggle }: Props) {
+export default function ExcuseOfTheDay({ mode, isFavorite, onToggle, onShare }: Props) {
   const [date, setDate] = useState<Date | null>(null);
   useEffect(() => {
     let timer: number;
@@ -46,6 +48,7 @@ export default function ExcuseOfTheDay({ mode, isFavorite, onToggle }: Props) {
           onToggle={() => daily && onToggle(daily)}
         />
         <CopyButton key={daily?.text} text={daily?.text ?? null} iconLabel="Copy excuse of the day" />
+        <ShareButton item={daily} onShare={onShare} />
       </div>
     </aside>
   );

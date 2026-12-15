@@ -183,7 +183,7 @@ h1 svg {
   user-select: all;
   animation: fade .32s ease-out;
 }
-.actions { gap: 14px; }
+.actions { gap: 10px; }
 .actions button {
   border-radius: 14px;
   height: 56px;
@@ -195,13 +195,13 @@ h1 svg {
   color: white;
   box-shadow: 0 4px 9px #295eea26;
 }
-.actions .favorite { width: 56px; border-color: var(--line); }
+.actions .favorite, .actions .share { width: 56px; border-color: var(--line); }
 .actions .copy {
-  width: 146px;
+  width: 112px;
   border: 1.5px solid var(--line);
   color: var(--text);
 }
-.actions .copy:disabled, .favorite:disabled {
+.actions .copy:disabled, .favorite:disabled, .share:disabled {
   color: #8996ab;
   background: #f5f7fb;
 }
@@ -238,7 +238,7 @@ h1 svg {
   color: var(--text);
   user-select: all;
 }
-.daily .copy, .library .copy, .favorite {
+.daily .copy, .library .copy, .favorite, .share {
   width: 44px;
   height: 44px;
   background: var(--panel);
@@ -247,7 +247,7 @@ h1 svg {
   border-radius: 12px;
 }
 @media (hover:hover) {
-  .copy:enabled:hover, .categories button:hover, .modes button[aria-pressed=false]:hover {
+  .share:enabled:hover, .copy:enabled:hover, .categories button:hover, .modes button[aria-pressed=false]:hover {
     color: var(--accent);
     background: var(--tint);
     border-color: var(--accent);
@@ -329,7 +329,7 @@ h1 svg {
   .help { justify-content: center; width: 44px; height: 44px; }
   .help span { @apply sr-only; }
   .help svg { width: 21px; height: 21px; }
-  .actions .favorite { width: 50px; }
+  .actions .favorite, .actions .share { width: 50px; }
   main { padding-top: 22px; }
   h1 { font-size: clamp(34px, 9.8vw, 55px); }
   .modes { margin: 28px auto 20px; padding: 4px; }
@@ -367,15 +367,12 @@ h1 svg {
   .generator { padding: 14px; }
   .categories { gap: 4px; }
   .categories button { font-size: 12px; }
-  .actions .copy { width: 50px; }
-  .actions .copy span { @apply sr-only; }
 }
 @media (max-width: 370px) {
   .alibi { padding-inline: 10px; }
   .generator { padding: 10px; }
   .categories button { font-size: 11px; }
   .actions button { font-size: 14px; }
-  .actions .copy, .actions .favorite { width: 44px; }
   .actions { gap: 6px; }
   .daily { gap: 6px; padding-inline: 10px; }
 }
@@ -447,3 +444,78 @@ h1 svg {
 .restore:hover, .clear-history button:hover { text-decoration: underline; }
 .clear-history { border-top: 1px solid var(--line); padding-top: 10px; }
 .danger { color: #ba2042; }
+
+.share {
+  display: grid;
+  place-items: center;
+}
+.share span, .favorite span { display: none; }
+.surprise {
+  padding-inline: 20px;
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid var(--wash);
+}
+.surprise:hover { border-color: var(--accent); }
+[data-theme=silly] .surprise {
+  background: #ffde59;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 30px;
+  box-shadow: 0 4px var(--ink);
+}
+.share-dialog {
+  width: min(430px, 94vw);
+  overflow-wrap: anywhere;
+}
+.share-dialog input {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+.share-dialog .relative, .native-share { flex: 1; }
+.share-dialog .copy, .native-share {
+  min-height: 46px;
+  font-weight: 650;
+  padding: 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.share-dialog .copy {
+  background: var(--accent);
+  color: white;
+  width: 100%;
+}
+.share-dialog .notice { left: 0; right: auto; }
+.native-share { background: var(--tint); color: var(--accent); }
+@media (max-width: 640px) {
+  .actions { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .actions > * { grid-column: span 2; }
+  .actions .generate, .actions .surprise {
+    grid-column: span 3;
+    padding: 0;
+    gap: 5px;
+  }
+  .actions :is(.favorite, .share, .copy) {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .actions .favorite span, .actions .share span { display: inline; }
+  .actions .favorite, .actions .share { align-items: center; }
+  .actions button svg { width: 17px; }
+  [data-theme=silly] .actions { row-gap: 12px; }
+}
+@media (max-width: 420px) {
+  .daily { grid-template-columns: 1fr auto; }
+  .daily .sun { display: none; }
+  .daily > .flex { gap: 4px; }
+  .actions .generate svg { display: none; }
+}
+@media (max-width: 370px) {
+  .daily h2 { font-size: 14px; }
+  .actions button { font-size: 13px; }
+  .library-list li { padding: 12px; }
+}
