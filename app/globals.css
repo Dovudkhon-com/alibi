@@ -58,7 +58,11 @@ button {
 button:disabled { cursor: default; }
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 button:active:enabled { transform: scale(.97); }
+.tools { gap: 26px; }
 .help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   color: var(--text);
   font-weight: 600;
@@ -72,7 +76,7 @@ dialog {
   background: var(--panel);
   border-radius: 20px;
 }
-dialog button {
+dialog .close {
   display: grid;
   place-items: center;
   width: 44px;
@@ -80,7 +84,7 @@ dialog button {
   margin-right: -8px;
   border-radius: 50%;
 }
-dialog button:hover { background: var(--tint); }
+dialog .close:hover { background: var(--tint); }
 html:has(dialog[open]) { overflow: hidden; }
 dialog::backdrop { background: #13274570; backdrop-filter: blur(3px); }
 
@@ -191,12 +195,13 @@ h1 svg {
   color: white;
   box-shadow: 0 4px 9px #295eea26;
 }
+.actions .favorite { width: 56px; border-color: var(--line); }
 .actions .copy {
   width: 146px;
   border: 1.5px solid var(--line);
   color: var(--text);
 }
-.actions .copy:disabled {
+.actions .copy:disabled, .favorite:disabled {
   color: #8996ab;
   background: #f5f7fb;
 }
@@ -233,7 +238,7 @@ h1 svg {
   color: var(--text);
   user-select: all;
 }
-.daily .copy {
+.daily .copy, .library .copy, .favorite {
   width: 44px;
   height: 44px;
   background: var(--panel);
@@ -320,7 +325,11 @@ h1 svg {
   header { height: 74px; }
   .brand { font-size: 27px; }
   .brand svg { width: 36px; margin-right: 6px; }
-  .help { font-size: 14px; }
+  .tools { gap: 3px; }
+  .help { justify-content: center; width: 44px; height: 44px; }
+  .help span { @apply sr-only; }
+  .help svg { width: 21px; height: 21px; }
+  .actions .favorite { width: 50px; }
   main { padding-top: 22px; }
   h1 { font-size: clamp(34px, 9.8vw, 55px); }
   .modes { margin: 28px auto 20px; padding: 4px; }
@@ -358,16 +367,83 @@ h1 svg {
   .generator { padding: 14px; }
   .categories { gap: 4px; }
   .categories button { font-size: 12px; }
-  .actions .copy { width: 92px; }
+  .actions .copy { width: 50px; }
+  .actions .copy span { @apply sr-only; }
 }
 @media (max-width: 370px) {
   .alibi { padding-inline: 10px; }
   .generator { padding: 10px; }
   .categories button { font-size: 11px; }
   .actions button { font-size: 14px; }
-  .actions .copy { width: 82px; }
+  .actions .copy, .actions .favorite { width: 44px; }
+  .actions { gap: 6px; }
+  .daily { gap: 6px; padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .alibi *, .alibi *::before { animation: none !important; transition: none; }
   .alibi button:is(:hover, :active) { transform: none; }
 }
+
+.favorite {
+  display: grid;
+  place-items: center;
+}
+.favorite[data-saved=true] {
+  color: #bf2357;
+  background: #fff0f5;
+  border-color: #ffc5dc;
+}
+.favorite:enabled:hover { color: #bf2357; border-color: #bf2357; }
+
+.library {
+  margin: 0 0 0 auto;
+  width: min(100%, 440px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 22px clamp(16px, 4vw, 26px);
+  border-radius: 22px 0 0 22px;
+  box-shadow: var(--shadow);
+}
+.library[open] {
+  display: flex;
+  flex-direction: column;
+  animation: slide-in .2s ease-out;
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+}
+.library-hint, .empty-library { color: var(--text); }
+.library-hint { font-size: 14px; margin: 4px 0 18px; }
+.empty-library { margin: auto; padding-bottom: 80px; text-wrap: balance; }
+.empty-library svg, .library h2 svg, .restore { color: var(--accent); }
+.library-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: 0 -4px;
+}
+.library-list li {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.library-list li + li { margin-top: 12px; }
+.library-list p { user-select: all; }
+.mode-label {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+.restore, .clear-history button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.restore:hover, .clear-history button:hover { text-decoration: underline; }
+.clear-history { border-top: 1px solid var(--line); padding-top: 10px; }
+.danger { color: #ba2042; }

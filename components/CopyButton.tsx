@@ -1,7 +1,7 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function CopyButton({ text, daily = false }: { text: string | null; daily?: boolean }) {
+export default function CopyButton({ text, iconLabel }: { text: string | null; iconLabel?: string }) {
   const [feedback, setFeedback] = useState<{ copied: boolean } | null>(null);
   useEffect(() => {
     if (!feedback) return;
@@ -27,13 +27,13 @@ export default function CopyButton({ text, daily = false }: { text: string | nul
       <button
         className="copy flex items-center justify-center gap-2"
         disabled={!text}
-        aria-label={daily ? "Copy excuse of the day" : undefined}
+        aria-label={iconLabel}
         onClick={copy}
       >
         {copied ? <Check size={19} /> : <Copy size={18} />}
-        {!daily && (copied ? "Copied!" : "Copy")}
+        {!iconLabel && <span>{copied ? "Copied!" : "Copy"}</span>}
       </button>
-      <span role="status" className={message && (daily || !copied) ? "notice" : "sr-only"}>
+      <span role="status" className={message && (iconLabel || !copied) ? "notice" : "sr-only"}>
         {message}
       </span>
     </div>

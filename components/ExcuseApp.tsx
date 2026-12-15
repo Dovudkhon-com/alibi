@@ -3,8 +3,11 @@
 import { CircleHelp, Glasses, Laugh, Shuffle, WandSparkles, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { generateExcuse } from "../lib/generate";
-import type { CategoryId, Mode } from "../types";
+import type { CategoryId, Excuse, Mode } from "../types";
 import { Brand, Doodles, Spy } from "./Illustrations";
+import FavoriteButton from "./FavoriteButton";
+import LibraryPanel from "./LibraryPanel";
+import { useLibrary } from "./useLibrary";
 import CategoryPicker from "./CategoryPicker";
 import CopyButton from "./CopyButton";
 import ExcuseOfTheDay from "./ExcuseOfTheDay";
@@ -12,14 +15,28 @@ import ExcuseOfTheDay from "./ExcuseOfTheDay";
 export default function ExcuseApp() {
   const [mode, setMode] = useState<Mode>("realistic");
   const [category, setCategory] = useState<CategoryId>("work");
-  const [excuse, setExcuse] = useState<string | null>(null);
+  const [current, setCurrent] = useState<Excuse | null>(null);
+  const excuse = current?.text ?? null;
+  const library = useLibrary();
   const help = useRef<HTMLDialogElement>(null);
   const silly = mode === "silly";
+
+  function generate() {
+    const item = { mode, category, text: generateExcuse(mode, category, excuse) };
+    setCurrent(item);
+    library.record(item);
+  }
+
+  function restore(item: Excuse) {
+    setMode(item.mode);
+    setCategory(item.category);
+    setCurrent(item);
+  }
 
   function switchMode(next: Mode) {
     if (next === mode) return;
     setMode(next);
-    setExcuse(null);
+    setCurrent(null);
   }
 
   return (
@@ -29,18 +46,22 @@ export default function ExcuseApp() {
           <Brand />
           Alibi<span>.</span>
         </div>
-        <button className="help flex items-center gap-2" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>
-          <CircleHelp size={18} /> How it works
-        </button>
+        <div className="tools flex items-center">
+          <LibraryPanel library={library} onSelect={restore} />
+          <button className="help" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>
+            <CircleHelp size={19} /> <span>How it works</span>
+          </button>
+        </div>
         <dialog closedby="any" ref={help} aria-labelledby="help-title" className="m-auto">
           <div className="flex items-center justify-between">
             <h2 id="help-title" className="text-2xl font-bold">How it works</h2>
-            <button aria-label="Close" onClick={() => help.current?.close()}><X /></button>
+            <button className="close" aria-label="Close" onClick={() => help.current?.close()}><X /></button>
           </div>
           <ol className="my-5 list-decimal space-y-2 pl-5">
             <li>Choose Realistic for a believable excuse or Silly for something absurd.</li>
             <li>Pick a category and generate an excuse. Try again for a different one.</li>
-            <li>Use Copy to put your favorite on the clipboard.</li>
+            <li>Copy the text or tap the heart to save it to Favorites.</li>
+            <li>History keeps your last 20 results in this browser. Clearing it keeps your favorites.</li>
           </ol>
           <p>Each mode also has a daily pick, shared worldwide and refreshed at midnight UTC.</p>
         </dialog>
@@ -66,7 +87,7 @@ export default function ExcuseApp() {
           <CategoryPicker value={category} onChange={(next) => {
             if (category === next) return;
             setCategory(next);
-            setExcuse(null);
+            setCurrent(null);
           }} />
           <div className="result flex flex-col items-center justify-center" aria-live="polite" aria-atomic="true">
             {excuse ? (
@@ -83,15 +104,25 @@ export default function ExcuseApp() {
           <div className="actions flex">
             <button
               className="generate flex flex-1 items-center justify-center gap-2.5"
-              onClick={() => setExcuse(generateExcuse(mode, category, excuse))}
+              onClick={generate}
             >
               {excuse ? <Shuffle size={21} /> : <WandSparkles size={21} />}
               {excuse ? "Generate again" : silly ? "Generate chaos" : "Generate excuse"}
             </button>
+            <FavoriteButton
+              disabled={!current}
+              saved={!!current && library.isFavorite(current.text)}
+              onToggle={() => current && library.toggle(current)}
+            />
             <CopyButton key={excuse} text={excuse} />
           </div>
         </section>
-        <ExcuseOfTheDay mode={mode} />
+        <ExcuseOfTheDay mode={mode} isFavorite={library.isFavorite} onToggle={library.toggle} />
+        {library.temporary && (
+          <p role="status" className="mt-4 text-sm">
+            Browser storage is unavailable. Changes will only last until you reload.
+          </p>
+        )}
       </main>
     </div>
   );
