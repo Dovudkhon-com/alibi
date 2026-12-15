@@ -2,25 +2,25 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function CopyButton({ text, daily = false }: { text: string | null; daily?: boolean }) {
-  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [feedback, setFeedback] = useState<{ copied: boolean } | null>(null);
   useEffect(() => {
-    if (status === "idle") return;
-    const timer = setTimeout(() => setStatus("idle"), status === "copied" ? 1500 : 4000);
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), feedback.copied ? 1500 : 4000);
     return () => clearTimeout(timer);
-  }, [status]);
+  }, [feedback]);
 
   async function copy() {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setStatus("copied");
+      setFeedback({ copied: true });
     } catch {
-      setStatus("error");
+      setFeedback({ copied: false });
     }
   }
 
-  const copied = status === "copied";
-  const message = copied ? "Copied!" : status === "error" ? "Select the text to copy manually" : "";
+  const copied = feedback?.copied;
+  const message = copied ? "Copied!" : feedback ? "Select the text to copy manually" : "";
 
   return (
     <div className="relative">

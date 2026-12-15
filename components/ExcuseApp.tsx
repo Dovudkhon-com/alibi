@@ -29,17 +29,17 @@ export default function ExcuseApp() {
           <Brand />
           Alibi<span>.</span>
         </div>
-        <button className="help flex items-center gap-2" onClick={() => help.current?.showModal()}>
+        <button className="help flex items-center gap-2" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>
           <CircleHelp size={18} /> How it works
         </button>
-        <dialog ref={help} aria-labelledby="help-title" className="m-auto">
+        <dialog closedby="any" ref={help} aria-labelledby="help-title" className="m-auto">
           <div className="flex items-center justify-between">
             <h2 id="help-title" className="text-2xl font-bold">How it works</h2>
             <button aria-label="Close" onClick={() => help.current?.close()}><X /></button>
           </div>
           <ol className="my-5 list-decimal space-y-2 pl-5">
             <li>Choose Realistic for a believable excuse or Silly for something absurd.</li>
-            <li>Pick a category and hit Generate. Try again for a different excuse.</li>
+            <li>Pick a category and generate an excuse. Try again for a different one.</li>
             <li>Use Copy to put your favorite on the clipboard.</li>
           </ol>
           <p>Each mode also has a daily pick, shared worldwide and refreshed at midnight UTC.</p>

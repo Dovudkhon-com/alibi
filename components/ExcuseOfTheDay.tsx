@@ -9,13 +9,19 @@ export default function ExcuseOfTheDay({ mode }: { mode: Mode }) {
   useEffect(() => {
     let timer: number;
     function refresh() {
+      clearTimeout(timer);
       const now = new Date();
       setDate(now);
       const midnight = new Date(now).setUTCHours(24, 0, 0, 0);
       timer = window.setTimeout(refresh, midnight - now.getTime());
     }
     refresh();
-    return () => clearTimeout(timer);
+    // A background tab may have slept through midnight.
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
   const daily = date && getExcuseOfTheDay(mode, date);

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -13,9 +13,35 @@ const fredoka = localFont({
   weight: "300 700",
 });
 
+const title = "Alibi — Realistic & Silly Excuse Generator";
+const description =
+  "Need an excuse for work, school, friends, the gym or family? Choose realistic or silly, generate an excuse and copy it in one click. Free, no sign-up.";
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = process.env.SITE_URL || (domain && `https://${domain}`);
+const images = siteUrl
+  ? [{
+      url: new URL("/share.png", siteUrl),
+      width: 1200,
+      height: 630,
+      alt: "Alibi — Need an excuse? A spy in sunglasses hides behind a newspaper.",
+    }]
+  : undefined;
+
+export const viewport: Viewport = { themeColor: "#f5f9ff" };
+
 export const metadata: Metadata = {
-  title: "Alibi — Excuse Generator",
-  description: "Generate a realistic or silly excuse for work, school, friends, fitness or family.",
+  title,
+  description,
+  alternates: siteUrl ? { canonical: siteUrl } : undefined,
+  openGraph: {
+    type: "website",
+    siteName: "Alibi",
+    title,
+    description,
+    url: siteUrl,
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
