@@ -1,0 +1,10 @@
+import type { categories } from "./data/categories";
+
+export type Mode = "realistic" | "silly";
+export type CategoryId = (typeof categories)[number]["id"];
+export type RealisticData = Record<CategoryId, string[]>;
+export type SillyData = {
+  openings: string[];
+  twists: string[];
+  byCategory: Record<CategoryId, { subjects: string[]; actions: string[] }>;
+};
