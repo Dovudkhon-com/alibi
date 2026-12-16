@@ -9,4 +9,9 @@ export type SillyData = {
   byCategory: Record<CategoryId, { subjects: string[]; actions: string[] }>;
 };
 
-export type Excuse = { text: string; mode: Mode; category: CategoryId };
+export type Excuse = {
+  text: string;
+  mode: Mode;
+  category: CategoryId;
+  escalation?: { original: string; level: 2 | 3 | 4 };
+};

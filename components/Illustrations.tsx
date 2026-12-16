@@ -8,6 +8,18 @@ export function Brand() {
   );
 }
 
+export function SpyHat() {
+  return (
+    <g transform="rotate(-5 120 45)">
+      <path fill="var(--hat)" d="M74 44 87 11Q89 5 97 6l20 5 21-6Q148 2 151 12l12 31Z" />
+      <path d="M97 12q12 1 19 6m31 3-3-9" stroke="white" opacity=".38" />
+      <path fill="var(--band)" d="m79 31-5 12q44 9 89 0l-5-13q-40 9-79 1Z" />
+      <path fill="var(--hat)" d="M76 41Q120 50 161 40q21 0 21 6c2 11-122 11-124 2q-1-5 18-7Z" />
+      <path d="M66 48q8 2 20 2" stroke="white" opacity=".55" strokeWidth="2" />
+    </g>
+  );
+}
+
 export function Spy({ silly }: { silly: boolean }) {
   return (
     <svg aria-hidden="true" className="spy" viewBox="0 0 240 152" fill="none" stroke="#162846" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
@@ -35,13 +47,7 @@ export function Spy({ silly }: { silly: boolean }) {
           <path d="m119 68-4 6 5 1" strokeWidth="2.2" />
         </g>
       )}
-      <g transform="rotate(-5 120 45)">
-        <path fill="var(--hat)" d="M74 44 87 11Q89 5 97 6l20 5 21-6Q148 2 151 12l12 31Z" />
-        <path d="M97 12q12 1 19 6m31 3-3-9" stroke="white" opacity=".38" />
-        <path fill="var(--band)" d="m79 31-5 12q44 9 89 0l-5-13q-40 9-79 1Z" />
-        <path fill="var(--hat)" d="M76 41Q120 50 161 40q21 0 21 6c2 11-122 11-124 2q-1-5 18-7Z" />
-        <path d="M66 48q8 2 20 2" stroke="white" opacity=".55" strokeWidth="2" />
-      </g>
+      <SpyHat />
       <path fill="#dce8fb" d="m54 82 9 57 57 6 57-7 10-60-65 10Z" />
       <path fill="#fff" d="M120 90q22-17 70-16l-13 61q-29-2-57 10-23-12-57-10L49 74q43-2 71 16Z" />
       <path fill="#eaf1ff" d="M120 90q22-17 70-16l-13 61q-29-2-57 10Z" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Dices, Glasses, Laugh, Shuffle, WandSparkles, X } from "lucide-react";
+import { CircleHelp, Dices, Glasses, Laugh, Shuffle, Siren, WandSparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { readShareHash } from "../lib/share";
 import ShareButton from "./ShareButton";
@@ -8,6 +8,7 @@ import ShareDialog from "./ShareDialog";
 import { generateExcuse, surpriseMe } from "../lib/generate";
 import type { CategoryId, Excuse, Mode } from "../types";
 import { Brand, Doodles, Spy } from "./Illustrations";
+import ExcuseRating from "./ExcuseRating";
 import FavoriteButton from "./FavoriteButton";
 import LibraryPanel from "./LibraryPanel";
 import { useLibrary } from "./useLibrary";
@@ -15,11 +16,15 @@ import CategoryPicker from "./CategoryPicker";
 import CopyButton from "./CopyButton";
 import ExcuseOfTheDay from "./ExcuseOfTheDay";
 
+type Emergency = { item: Excuse; status: "copying" | "copied" | "failed" };
+
 export default function ExcuseApp() {
   const [mode, setMode] = useState<Mode>("realistic");
   const [category, setCategory] = useState<CategoryId>("work");
   const [current, setCurrent] = useState<Excuse | null>(null);
   const [sharing, setSharing] = useState<Excuse | null>(null);
+  const [emergency, setEmergency] = useState<Emergency | null>(null);
+  const urgent = current && emergency?.item === current ? emergency.status : null;
   const excuse = current?.text ?? null;
   const library = useLibrary();
   const help = useRef<HTMLDialogElement>(null);
@@ -39,6 +44,12 @@ export default function ExcuseApp() {
     return () => window.removeEventListener("hashchange", openLink);
   }, []);
 
+  useEffect(() => {
+    if (!emergency || emergency.status === "copying") return;
+    const timer = setTimeout(() => setEmergency(null), emergency.status === "failed" ? 5000 : 3000);
+    return () => clearTimeout(timer);
+  }, [emergency]);
+
   function clearLink() {
     if (location.hash.startsWith("#v1/")) {
       history.replaceState(history.state, "", location.pathname + location.search);
@@ -49,8 +60,28 @@ export default function ExcuseApp() {
     const item = surprise
       ? surpriseMe(excuse)
       : { mode, category, text: generateExcuse(mode, category, excuse) };
+    showResult(item);
+  }
+
+  function showResult(item: Excuse) {
     restore(item);
     library.record(item);
+  }
+
+  async function emergencyCopy() {
+    const item: Excuse = {
+      mode: "realistic",
+      category,
+      text: generateExcuse("realistic", category, excuse),
+    };
+    showResult(item);
+    setEmergency({ item, status: "copying" });
+    try {
+      await navigator.clipboard.writeText(item.text);
+      setEmergency((last) => last?.item === item ? { item, status: "copied" } : last);
+    } catch {
+      setEmergency((last) => last?.item === item ? { item, status: "failed" } : last);
+    }
   }
 
   function restore(item: Excuse) {
@@ -88,6 +119,8 @@ export default function ExcuseApp() {
           <ol className="my-5 list-decimal space-y-2 pl-5">
             <li>Choose Realistic for a believable excuse or Silly for something absurd.</li>
             <li>Pick a category and generate an excuse. Or let Surprise me pick both for you.</li>
+            <li>The believability score is just for fun. Make it worse takes the story up to level four.</li>
+            <li>In a hurry? “I need an excuse NOW” copies a realistic excuse for the selected category, even in Silly mode.</li>
             <li>Copy the text, save it with the heart, or share a link to the exact excuse.</li>
             <li>History keeps your last 20 results in this browser. Clearing it keeps your favorites.</li>
           </ol>
@@ -119,8 +152,11 @@ export default function ExcuseApp() {
             setCurrent(null);
           }} />
           <div className="result flex flex-col items-center justify-center" aria-live="polite" aria-atomic="true">
-            {excuse ? (
-              <p key={excuse} className="sentence">{excuse}</p>
+            {current ? (
+              <>
+                <p key={current.text} className="sentence">{current.text}</p>
+                <ExcuseRating item={current} panic={!!urgent} onEscalate={showResult} />
+              </>
             ) : (
               <>
                 <Spy silly={silly} />
@@ -148,6 +184,15 @@ export default function ExcuseApp() {
             />
             <CopyButton key={excuse} text={excuse} />
             <ShareButton item={current} onShare={setSharing} />
+          </div>
+          <button className="emergency" onClick={emergencyCopy} title="Generate and copy a realistic excuse">
+            <Siren size={19} /> I need an excuse NOW
+            <span>Realistic · Auto-copy</span>
+          </button>
+          <div role="status" className="emergency-status">
+            {urgent === "copying" && "Copying…"}
+            {urgent === "copied" && "Realistic excuse copied!"}
+            {urgent === "failed" && "Clipboard unavailable. Select the excuse above to copy it manually."}
           </div>
         </section>
         <ExcuseOfTheDay onShare={setSharing} mode={mode} isFavorite={library.isFavorite} onToggle={library.toggle} />
