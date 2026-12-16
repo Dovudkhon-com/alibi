@@ -1,3 +1,4 @@
+import { escalate } from "./personality";
 import { categories } from "../data/categories";
 import { realistic } from "../data/realistic";
 import { silly } from "../data/silly";
@@ -10,9 +11,9 @@ function parts(mode: Mode, category: CategoryId) {
   return [silly.openings, subjects, actions, silly.twists];
 }
 
-export function shareHash({ mode, category, text }: Excuse): string | null {
+export function shareHash({ mode, category, text, escalation }: Excuse): string | null {
   const indices = [];
-  let remaining = text;
+  let remaining = escalation?.original ?? text;
   for (const list of parts(mode, category)) {
     const index = list.findIndex((part) => remaining === part || remaining.startsWith(part + " "));
     if (index < 0) return null;
@@ -20,11 +21,12 @@ export function shareHash({ mode, category, text }: Excuse): string | null {
     remaining = remaining.slice(list[index].length + 1);
   }
   if (remaining) return null;
-  return `#v1/${mode}/${category}/${indices.join(".")}`;
+  const base = `#v1/${mode}/${category}/${indices.join(".")}`;
+  return escalation ? `${base}/${escalation.level}` : base;
 }
 
 export function readShareHash(hash: string): Excuse | null {
-  const match = /^#v1\/(realistic|silly)\/([a-z]+)\/(\d{1,4}(?:\.\d{1,4}){0,3})$/.exec(hash);
+  const match = /^#v1\/(realistic|silly)\/([a-z]+)\/(\d{1,4}(?:\.\d{1,4}){0,3})(?:\/([234]))?$/.exec(hash);
   if (!match) return null;
 
   const mode = match[1] as Mode;
@@ -36,5 +38,12 @@ export function readShareHash(hash: string): Excuse | null {
   if (indices.length !== lists.length) return null;
   const words = lists.map((list, i) => list[indices[i]]);
   if (words.some((word) => !word)) return null;
-  return { mode, category, text: words.join(" ") };
+  let item: Excuse = { mode, category, text: words.join(" ") };
+  const level = Number(match[4] ?? 1);
+  for (let step = 1; step < level; step++) {
+    const next = escalate(item);
+    if (!next) return null;
+    item = next;
+  }
+  return item;
 }

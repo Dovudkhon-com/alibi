@@ -7,7 +7,7 @@ type Props = {
 };
 
 export default function FavoriteButton({ saved, onToggle, disabled }: Props) {
-  const label = saved ? "Remove from favorites" : "Add to favorites";
+  const label = saved ? "Saved. Remove from favorites" : "Save to favorites";
   return (
     <button
       className="favorite"

@@ -6,9 +6,11 @@ export const historyLimit = 20;
 
 function isExcuse(value: unknown): value is Excuse {
   if (!value || typeof value !== "object") return false;
-  const { text, mode, category } = value as Partial<Excuse>;
+  const { text, mode, category, escalation } = value as Partial<Excuse>;
   return typeof text === "string" && text.trim().length > 0 &&
     (mode === "realistic" || mode === "silly") &&
+    (escalation === undefined ||
+      (typeof escalation?.original === "string" && [2, 3, 4].includes(escalation.level))) &&
     categories.some(({ id }) => id === category);
 }
 
